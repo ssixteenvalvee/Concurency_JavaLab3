@@ -1,3 +1,4 @@
+package domain;
 
 public class Dish {
     private final String name;
@@ -13,7 +14,7 @@ public class Dish {
     public String getName() {
         return this.name;
     }
-    public int getTime() {
+    public int getCookingTime() {
         return this.cookTimeMs;
     }
     public EquipmentType getEqReq() {

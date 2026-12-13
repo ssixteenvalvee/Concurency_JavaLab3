@@ -1,11 +1,12 @@
+package domain;
 
 public class Client {
     private final int id;
     private final Order order;
 
-    public Client(int id, Order ordr) {
+    public Client(int id, Order order) {
         this.id = id;
-        this.order = ordr;
+        this.order = order;
     }
 
     public int getId() {

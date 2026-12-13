@@ -1,3 +1,4 @@
+package domain;
 import java.util.ArrayList;
 
 public class Order {
@@ -7,12 +8,23 @@ public class Order {
     private long acceptedAt;
     private long readyAt;
 
-    public Order(int id, ArrayList<Dish> ds, long cAt) {
-        this.id = id;
+    private static final Order STOP = new Order(-1);
+
+    public Order(int forWho, ArrayList<Dish> ds, long cAt) {
+        this.id = forWho;
         this.dishes = ds;
         this.createdAt = cAt;
     }
+    public Order(int forStop) {
+        this.id = -1;
+        dishes = new ArrayList<>();
+        createdAt = -1;
+    }
 
+
+    public boolean isTimeToStop() {
+        return this == STOP;
+    }
     public int getId() {
         return this.id;
     }
