@@ -1,23 +1,23 @@
 package domain;
 
 public class Dish {
-    private final String name;
-    private final int cookTimeMs;
-    private final EquipmentType required;
+    private final Dishes dish;
+    //private final EquipmentType required;
 
-    Dish(String n, int time, EquipmentType t) {
-        this.name = n;
-        this.cookTimeMs = time;
-        this.required = t;
+    Dish(Dishes d) {
+        this.dish = d;
     }
 
     public String getName() {
-        return this.name;
+        return this.dish.name();
     }
     public int getCookingTime() {
-        return this.cookTimeMs;
+        return this.dish.getTime();
     }
+    /*
     public EquipmentType getEqReq() {
         return this.required;
     }
+
+     */
 }

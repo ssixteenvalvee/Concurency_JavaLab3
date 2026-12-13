@@ -3,7 +3,7 @@ import java.util.HashMap;
 import java.util.concurrent.*;
 import domain.*;
 
-public class Cooker {
+public class Cooker implements Runnable {
     private final ArrayBlockingQueue<Order> in;
     private final ArrayBlockingQueue<Order> out;
     private final HashMap<EquipmentType, Semaphore> equipmentAvailable;
@@ -15,16 +15,37 @@ public class Cooker {
         this.equipmentAvailable = eq;
     }
 
-    public void work() throws InterruptedException {
-        while (!in.isEmpty() || !work_finished) {
-            Order order = in.take();
+    public void run() {
+        while (true) {
+            if (work_finished) {
+                System.out.println("[COOK]: The work is done. Going home.");
+                return;
+            }
+            Order order = null;
+            try {
+                order = in.take();
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
             if (order.isTimeToStop()) {
                 work_finished = true;
+                try {
+                    this.out.put(order);
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                }
+                System.out.println("[COOK]: The work is done. Going home.");
+                return;
             }
             for (Dish dish : order.getOrder()) {
                 Semaphore equipmentTaken = equipmentAvailable.get(dish.getEqReq());
-                equipmentTaken.acquire();
                 try {
+                    equipmentTaken.acquire();
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                }
+                try {
+                    System.out.println("[COOK]: Cooking " + dish.getName() + "...");
                     Thread.sleep(dish.getCookingTime());
                 } catch (InterruptedException e) {
                     System.out.println("[COOK] Exception: Interrupted");
@@ -34,7 +55,12 @@ public class Cooker {
                     equipmentTaken.release();
                 }
             }
-            this.out.add(order);
+            System.out.println("[COOK]: Order with id: (" + order.getId() + ") is ready!");
+            try {
+                this.out.put(order);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
+            }
         }
     }
 }

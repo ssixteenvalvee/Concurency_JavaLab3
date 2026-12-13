@@ -5,41 +5,67 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.concurrent.*;
 
-public class Waiter {
+public class Waiter implements Runnable {
     private final ArrayBlockingQueue<Client> TakeOrders;
     private final ArrayBlockingQueue<Order> KitchenOrders;
     private final ArrayBlockingQueue<Order> ServeOrders;
-    private final ArrayList<Client> clientsWait;
+    //private final ArrayList<Client> clientsWait;
     private static volatile boolean isKitchenClosed = false;
 
-    public Waiter(ArrayBlockingQueue<Client> in, ArrayBlockingQueue<Order> ko, ArrayBlockingQueue<Order> out, ArrayList<Client> cls) {
+    public Waiter(ArrayBlockingQueue<Client> in, ArrayBlockingQueue<Order> ko, ArrayBlockingQueue<Order> out) {
         this.TakeOrders = in;
         this.KitchenOrders = ko;
         this.ServeOrders = out;
-        this.clientsWait = cls;
+        //this.clientsWait = cls;
     }
 
-    public void run() throws InterruptedException {
-        while (!TakeOrders.isEmpty() || !ServeOrders.isEmpty() || !isKitchenClosed) {
-            if (!this.ServeOrders.isEmpty()) {
-                Order order = this.ServeOrders.take();
-                for (Client client : clientsWait) {
-                    if (client.getId() == order.getId()) {
-                        System.out.println("[WAIT]: Order " + order.getId() + " has been served!");
-                    }
-                    this.clientsWait.remove(client);
-                }
+    public void run() {
+        while (true) {
+            int pollTime = (isKitchenClosed) ? 200 : 50;
+            Order readyOrder = null;
+            try {
+                readyOrder = this.ServeOrders.poll(pollTime, TimeUnit.MILLISECONDS);
+            } catch (InterruptedException e) {
+                throw new RuntimeException(e);
             }
-            if (!this.TakeOrders.isEmpty() && !isKitchenClosed) {
-                Order order = this.TakeOrders.take().getOrder(); // по сути клиент супер бесполезный зато реалистично
-                if (order.isTimeToStop()) {
-                    isKitchenClosed = true;
-                    this.KitchenOrders.add(order);
-                    System.out.println("[WAIT]: No more orders.");
+            if (readyOrder != null) {
+                if (readyOrder.isTimeToStop()) {
+                    try {
+                        this.ServeOrders.put(readyOrder);
+                    } catch (InterruptedException e) {
+                        throw new RuntimeException(e);
+                    }
+                    System.out.println("[WAIT]: Kitchen does not work. I'm going home.");
+                    return;
                 }
-                this.KitchenOrders.add(order);
-            } else {
+                System.out.println("[WAIT]: Order " + readyOrder.getId() + " has been served!");
                 continue;
+            }
+            if (!isKitchenClosed) {
+                Client client = null;
+                try {
+                    client = this.TakeOrders.poll(pollTime, TimeUnit.MILLISECONDS);
+                } catch (InterruptedException e) {
+                    throw new RuntimeException(e);
+                }
+                if (client != null) {
+                    Order order = client.getOrder();
+                    if (order.isTimeToStop()) {
+                        isKitchenClosed = true;
+                        try {
+                            this.KitchenOrders.put(order); // let cookers know that working day is over
+                        } catch (InterruptedException e) {
+                            throw new RuntimeException(e);
+                        }
+                        System.out.println("[WAIT]: No more orders for today.");
+                    } else {
+                        try {
+                            this.KitchenOrders.put(order);
+                        } catch (InterruptedException e) {
+                            throw new RuntimeException(e);
+                        }
+                    }
+                }
             }
         }
     }

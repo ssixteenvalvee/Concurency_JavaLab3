@@ -8,14 +8,14 @@ public class Order {
     private long acceptedAt;
     private long readyAt;
 
-    private static final Order STOP = new Order(-1);
+    private static final Order STOP = new Order();
 
     public Order(int forWho, ArrayList<Dish> ds, long cAt) {
         this.id = forWho;
         this.dishes = ds;
         this.createdAt = cAt;
     }
-    public Order(int forStop) {
+    public Order() {
         this.id = -1;
         dishes = new ArrayList<>();
         createdAt = -1;

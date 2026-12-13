@@ -1,11 +1,11 @@
 package domain;
 
 public enum EquipmentType {
-    OVEN(1),
+    OVEN(2),
     SAUCEPAN(2),
-    PAN(4),
+    PAN(3),
     POT(2),
-    BOWL(5),
+    BOWL(4),
     STOVE(4);
     private final int capacity;
 
