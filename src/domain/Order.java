@@ -8,7 +8,7 @@ public class Order {
     private long acceptedAt;
     private long readyAt;
 
-    private static final Order STOP = new Order();
+    public static final Order STOP_PILL = new Order();
 
     public Order(int forWho, ArrayList<Dishes> ds, long cAt) {
         this.id = forWho;
@@ -22,7 +22,7 @@ public class Order {
     }
 
     public boolean isTimeToStop() {
-        return this == STOP;
+        return this == STOP_PILL;
     }
     public void setAcceptedAt(long acceptedAt) {
         this.acceptedAt = acceptedAt;

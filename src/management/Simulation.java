@@ -41,7 +41,7 @@ public class Simulation {
         ExecutorService waiterPool = Executors.newVirtualThreadPerTaskExecutor();
         Metrics metrics = new Metrics();
         for (int i = 0; i < waiterNum; i++) {
-            waiterPool.execute(new Waiter(this.clientsQueue, this.ordersQueue, this.ordersDoneQueue, metrics));
+            waiterPool.execute(new Waiter(i, this.clientsQueue, this.ordersQueue, this.ordersDoneQueue, metrics));
         }
         for (int i = 0; i < cookerNum; i++) {
             cookPool.execute(new Cooker(i, this.ordersQueue, this.ordersDoneQueue, this.equipmentAvailable, metrics));
@@ -58,22 +58,22 @@ public class Simulation {
                 this.clientsQueue.put(client);
                 Thread.sleep(TLrandom.nextInt(100, 301));
                 i++;
-                System.out.println("\t\t[Working... " + ((System.currentTimeMillis() - startTime) / 1000) + "]");
+                System.out.println("============[Working... " + ((System.currentTimeMillis() - startTime) / 1000) + "]============\n\n");
             }
             System.out.println("=== 12 hours passed. Restaurant is closing ===");
-            clientsQueue.put(new Client(-1, new Order())); // stop. It's a poisoned pill method. for waiters.
+            clientsQueue.put(new Client(-1, Order.STOP_PILL)); // stop. It's a poisoned pill method. for waiters.
             for (int j = 0; j < COOKERS_NUMBER; j++) {
-                this.ordersQueue.put(new Order()); // for cookers
+                this.ordersQueue.put(Order.STOP_PILL); // for cookers
             }
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
         waiterPool.shutdown();
         cookPool.shutdown();
-        System.out.println("Wait a bit...");
+        System.out.println("\t\tWait a bit...");
         try {
-            waiterPool.awaitTermination(25, TimeUnit.SECONDS);
-            cookPool.awaitTermination(25, TimeUnit.SECONDS);
+            waiterPool.awaitTermination(30, TimeUnit.SECONDS);
+            cookPool.awaitTermination(30, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }

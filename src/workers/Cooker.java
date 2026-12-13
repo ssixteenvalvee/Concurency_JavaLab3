@@ -44,13 +44,17 @@ public class Cooker implements Runnable {
             long busyStartTime = System.currentTimeMillis();
             for (Dishes dish : order.getOrder()) {
                 Semaphore equipmentTaken = equipmentAvailable.get(dish.getEquipment());
-                try {
-                    equipmentTaken.acquire();
-                } catch (InterruptedException e) {
-                    throw new RuntimeException(e);
+                if (!equipmentTaken.tryAcquire()) {
+                    System.out.println("[COOK " +cookId+ "]: I can't cook " + dish.name() + "! I need " + dish.getEquipment() +"! I'll wait.");
+                    try {
+                        equipmentTaken.acquire();
+
+                    } catch (InterruptedException e) {
+                        throw new RuntimeException(e);
+                    }
                 }
                 try {
-                    System.out.println("[COOK" + cookId + "]: Cooking " + dish.name() + "...");
+                    System.out.println("[COOK " + cookId + "]: Cooking " + dish.name() + "...");
                     Thread.sleep(dish.getTime());
                 } catch (InterruptedException e) {
                     System.out.println("[COOK " + cookId +"] Exception: Interrupted");
