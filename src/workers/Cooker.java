@@ -37,16 +37,16 @@ public class Cooker implements Runnable {
                 System.out.println("[COOK]: The work is done. Going home.");
                 return;
             }
-            for (Dish dish : order.getOrder()) {
-                Semaphore equipmentTaken = equipmentAvailable.get(dish.getEqReq());
+            for (Dishes dish : order.getOrder()) {
+                Semaphore equipmentTaken = equipmentAvailable.get(dish.getEquipment());
                 try {
                     equipmentTaken.acquire();
                 } catch (InterruptedException e) {
                     throw new RuntimeException(e);
                 }
                 try {
-                    System.out.println("[COOK]: Cooking " + dish.getName() + "...");
-                    Thread.sleep(dish.getCookingTime());
+                    System.out.println("[COOK]: Cooking " + dish.name() + "...");
+                    Thread.sleep(dish.getTime());
                 } catch (InterruptedException e) {
                     System.out.println("[COOK] Exception: Interrupted");
                     return;
