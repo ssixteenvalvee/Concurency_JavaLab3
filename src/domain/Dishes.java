@@ -24,13 +24,13 @@ public enum Dishes {
     public int getTime() { return time; }
     public EquipmentType getEquipment() { return equipment; }
 
-    public static ArrayList<Dish> generateRandomOrder() {
+    public static ArrayList<Dishes> generateRandomOrder() {
         ThreadLocalRandom random = ThreadLocalRandom.current();
         int ordSize = random.nextInt(1, 4);
-        ArrayList<Dish> order = new ArrayList<>(ordSize);
+        ArrayList<Dishes> order = new ArrayList<>(ordSize);
         for (int i = 0; i < ordSize; i++) {
             int randomIdx = random.nextInt(Dishes.values().length);
-            order.add(new Dish(Dishes.values()[randomIdx]));
+            order.add(Dishes.values()[randomIdx]);
         }
         return order;
     }

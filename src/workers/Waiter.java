@@ -1,5 +1,6 @@
 package workers;
 import domain.*;
+import management.Metrics;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -11,12 +12,14 @@ public class Waiter implements Runnable {
     private final ArrayBlockingQueue<Order> ServeOrders;
     //private final ArrayList<Client> clientsWait;
     private static volatile boolean isKitchenClosed = false;
+    private final Metrics metrics;
 
-    public Waiter(ArrayBlockingQueue<Client> in, ArrayBlockingQueue<Order> ko, ArrayBlockingQueue<Order> out) {
+    public Waiter(ArrayBlockingQueue<Client> in, ArrayBlockingQueue<Order> ko, ArrayBlockingQueue<Order> out, Metrics mtr) {
         this.TakeOrders = in;
         this.KitchenOrders = ko;
         this.ServeOrders = out;
         //this.clientsWait = cls;
+        this.metrics = mtr;
     }
 
     public void run() {
@@ -38,6 +41,7 @@ public class Waiter implements Runnable {
                     System.out.println("[WAIT]: Kitchen does not work. I'm going home.");
                     return;
                 }
+                metrics.recordOrder(readyOrder);
                 System.out.println("[WAIT]: Order " + readyOrder.getId() + " has been served!");
                 continue;
             }

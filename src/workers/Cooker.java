@@ -2,25 +2,27 @@ package workers;
 import java.util.HashMap;
 import java.util.concurrent.*;
 import domain.*;
+import management.Metrics;
 
 public class Cooker implements Runnable {
+    private final int cookId;
     private final ArrayBlockingQueue<Order> in;
     private final ArrayBlockingQueue<Order> out;
     private final HashMap<EquipmentType, Semaphore> equipmentAvailable;
-    private static volatile boolean work_finished = false;
+    private final Metrics metrics;
+    //private static volatile boolean work_finished = false;
 
-    public Cooker(ArrayBlockingQueue<Order> takeOrderQueue, ArrayBlockingQueue<Order> storeOrderQueue, HashMap<EquipmentType, Semaphore> eq) {
+    public Cooker(int cId, ArrayBlockingQueue<Order> takeOrderQueue, ArrayBlockingQueue<Order> storeOrderQueue, HashMap<EquipmentType, Semaphore> eq, Metrics metrics) {
+        this.cookId = cId;
         this.in = takeOrderQueue;
         this.out = storeOrderQueue;
         this.equipmentAvailable = eq;
+        this.metrics = metrics;
     }
 
     public void run() {
+        long shiftStartTime = System.currentTimeMillis();
         while (true) {
-            if (work_finished) {
-                System.out.println("[COOK]: The work is done. Going home.");
-                return;
-            }
             Order order = null;
             try {
                 order = in.take();
@@ -28,15 +30,18 @@ public class Cooker implements Runnable {
                 throw new RuntimeException(e);
             }
             if (order.isTimeToStop()) {
-                work_finished = true;
+                //work_finished = true;
+                metrics.recordShiftTime(cookId, System.currentTimeMillis() - shiftStartTime);
                 try {
                     this.out.put(order);
                 } catch (InterruptedException e) {
                     throw new RuntimeException(e);
                 }
-                System.out.println("[COOK]: The work is done. Going home.");
+                System.out.println("[COOK " + cookId + "]: The work is done. Going home.");
                 return;
             }
+            order.setAcceptedAt(System.currentTimeMillis());
+            long busyStartTime = System.currentTimeMillis();
             for (Dishes dish : order.getOrder()) {
                 Semaphore equipmentTaken = equipmentAvailable.get(dish.getEquipment());
                 try {
@@ -45,22 +50,26 @@ public class Cooker implements Runnable {
                     throw new RuntimeException(e);
                 }
                 try {
-                    System.out.println("[COOK]: Cooking " + dish.name() + "...");
+                    System.out.println("[COOK" + cookId + "]: Cooking " + dish.name() + "...");
                     Thread.sleep(dish.getTime());
                 } catch (InterruptedException e) {
-                    System.out.println("[COOK] Exception: Interrupted");
+                    System.out.println("[COOK " + cookId +"] Exception: Interrupted");
                     return;
                 }
                 finally {
                     equipmentTaken.release();
                 }
             }
-            System.out.println("[COOK]: Order with id: (" + order.getId() + ") is ready!");
+            order.setReadyAt(System.currentTimeMillis());
+            long busyTime = System.currentTimeMillis() - busyStartTime;
+            metrics.recordBusyTime(cookId, busyTime);
+            System.out.println("[COOK " + cookId + "]: Order with id: (" + order.getId() + ") is ready!");
             try {
                 this.out.put(order);
             } catch (InterruptedException e) {
                 throw new RuntimeException(e);
             }
+            //metrics
         }
     }
 }
