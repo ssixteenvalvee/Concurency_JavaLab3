@@ -62,7 +62,7 @@ public class Simulation {
             }
             System.out.println("=== " + (WORK_DAY_MS / 1000) +" hours passed. Restaurant is closing ===");
             clientsQueue.put(new Client(-1, Order.STOP_PILL)); // stop. It's a poisoned pill method. for waiters.
-            for (int j = 0; j < COOKERS_NUMBER; j++) {
+            for (int j = 0; j < this.cookerNum; j++) {
                 this.ordersQueue.put(Order.STOP_PILL); // for cookers
             }
         } catch (InterruptedException e) {
@@ -76,7 +76,7 @@ public class Simulation {
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }
-        for (int i = 0; i < waiterNum; i++) {
+        for (int i = 0; i < this.waiterNum; i++) {
             this.ordersDoneQueue.put(Order.STOP_PILL); // sim.run() throws InterruptedException because of this.
         }
         waiterPool.shutdown();
