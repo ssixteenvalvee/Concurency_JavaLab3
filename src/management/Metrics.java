@@ -55,8 +55,8 @@ public class Metrics {
         shiftTimes.forEach((cookId, shiftAdder) -> {
             long totalShift = shiftAdder.sum();
             long totalBusy = busyTimes.getOrDefault(cookId, new LongAdder()).sum();
-            double utilization = (totalShift == 0) ? 0 : ((double) totalBusy / totalShift) * 100;
-            System.out.printf("Cook #%d: Busy %d ms. Shift %d ms. Utilization: %.1f%%\n", cookId, totalBusy, totalShift, utilization);
+            double perf = (totalShift == 0) ? 0 : ((double) totalBusy / totalShift) * 100;
+            System.out.printf("Cook #%d: Busy %d ms. Shift %d ms. Performance: %.1f%%\n", cookId, totalBusy, totalShift, perf);
         });
     }
 }

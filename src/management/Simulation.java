@@ -35,7 +35,7 @@ public class Simulation {
         }
     }
 
-    public void run() {
+    public void run() throws InterruptedException {
         ThreadLocalRandom TLrandom = ThreadLocalRandom.current();
         ExecutorService cookPool = Executors.newVirtualThreadPerTaskExecutor(); // modern & optimized approach
         ExecutorService waiterPool = Executors.newVirtualThreadPerTaskExecutor();
@@ -60,7 +60,7 @@ public class Simulation {
                 i++;
                 System.out.println("============[Working... " + ((System.currentTimeMillis() - startTime) / 1000) + "]============\n\n");
             }
-            System.out.println("=== 12 hours passed. Restaurant is closing ===");
+            System.out.println("=== " + (WORK_DAY_MS / 1000) +" hours passed. Restaurant is closing ===");
             clientsQueue.put(new Client(-1, Order.STOP_PILL)); // stop. It's a poisoned pill method. for waiters.
             for (int j = 0; j < COOKERS_NUMBER; j++) {
                 this.ordersQueue.put(Order.STOP_PILL); // for cookers
@@ -72,8 +72,16 @@ public class Simulation {
         cookPool.shutdown();
         System.out.println("\t\tWait a bit...");
         try {
-            waiterPool.awaitTermination(30, TimeUnit.SECONDS);
             cookPool.awaitTermination(30, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+        for (int i = 0; i < waiterNum; i++) {
+            this.ordersDoneQueue.put(Order.STOP_PILL); // sim.run() throws InterruptedException because of this.
+        }
+        waiterPool.shutdown();
+        try {
+            waiterPool.awaitTermination(30, TimeUnit.SECONDS);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
         }

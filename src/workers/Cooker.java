@@ -32,11 +32,14 @@ public class Cooker implements Runnable {
             if (order.isTimeToStop()) {
                 //work_finished = true;
                 metrics.recordShiftTime(cookId, System.currentTimeMillis() - shiftStartTime);
+                /*
                 try {
                     this.out.put(order);
                 } catch (InterruptedException e) {
                     throw new RuntimeException(e);
                 }
+
+                 */
                 System.out.println("[COOK " + cookId + "]: The work is done. Going home.");
                 return;
             }

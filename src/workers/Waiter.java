@@ -26,7 +26,7 @@ public class Waiter implements Runnable {
 
     public void run() {
         while (true) {
-            int pollTime = (isKitchenClosed) ? 500 : 50;
+            int pollTime = (isKitchenClosed) ? 600 : 50;
             Order readyOrder = null;
             try {
                 readyOrder = this.ServeOrders.poll(pollTime, TimeUnit.MILLISECONDS);
@@ -58,11 +58,6 @@ public class Waiter implements Runnable {
                     Order order = client.getOrder();
                     if (order.isTimeToStop()) {
                         isKitchenClosed = true;
-                        try {
-                            this.KitchenOrders.put(order); // let cookers know that working day is over
-                        } catch (InterruptedException e) {
-                            throw new RuntimeException(e);
-                        }
                         System.out.println("[WAIT" + this.waitId + "]: No more orders for today.");
                     } else {
                         try {
