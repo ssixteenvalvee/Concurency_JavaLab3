@@ -40,7 +40,7 @@ public class Waiter implements Runnable {
                     } catch (InterruptedException e) {
                         throw new RuntimeException(e);
                     }
-                    System.out.println("[WAIT" + this.waitId + "]: Kitchen does not work. I'm going home.");
+                    System.out.println("[WAIT " + this.waitId + "]: Kitchen does not work. I'm going home.");
                     return;
                 }
                 metrics.recordOrder(readyOrder);
